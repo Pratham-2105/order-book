@@ -1,19 +1,17 @@
 #pragma once
 
-#include <condition_variable>>
+#include <condition_variable>
 #include <functional>
 #include <map>
 #include <mutex>
 #include <thread>
 #include <unordered_map>
 
-/*
 #include "Order.h"
 #include "OrderModify.h"
 #include "OrderbookLevelInfos.h"
 #include "Trade.h"
 #include "Usings.h"
-*/
 
 class Orderbook {
 
@@ -54,7 +52,7 @@ private:
 
   bool CanFullyFill(Side side, Price price, Quantity quantity) const;
   bool CanMatch(Side side, Price price) const;
-  Trades MatchOrders();
+  Trade MatchOrders();
 
 public:
   Orderbook();
@@ -64,9 +62,9 @@ public:
   void operator=(Orderbook &&) = delete;
   ~Orderbook();
 
-  Trades AddOrder(OrderPointer order);
+  Trade AddOrder(OrderPointer order);
   void CancelOrder(OrderId orderId);
-  Trades ModigyOrder(OrderModify order);
+  Trade ModigyOrder(OrderModify order);
 
   std::size_t Size() const;
   OrderbookLevelInfos GetOrderInfos() const;

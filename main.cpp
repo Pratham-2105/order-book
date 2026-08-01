@@ -1,8 +1,7 @@
 #include "Orderbook.h"
-#include <iostream>
 
 int main() {
-  OrderBook orderbook;
-
+  Orderbook orderBook;
+  // Do work.
   return 0;
 }

@@ -44,7 +44,7 @@ private:
   void PruneGoodForDayOrders();
 
   void CancelOrders(OrderIds orderId);
-  void CancelOrederInternal(OrderId orderId);
+  void CancelOrderInternal(OrderId orderId);
 
   void OnOrderCancelled(OrderPointer order);
   void OnOrderAdded(OrderPointer order);

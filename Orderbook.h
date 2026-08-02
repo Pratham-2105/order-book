@@ -34,7 +34,7 @@ private:
 
   std::unordered_map<Price, LevelData> data_;
   std::map<Price, OrderPointers, std::greater<Price>> bids_;
-  std::map<Price, OrderPointers, std::greater<Price>> asks_;
+  std::map<Price, OrderPointers, std::less<Price>> asks_;
   std::unordered_map<OrderId, OrderEntry> orders_;
   mutable std::mutex ordersMutex_;
   std::thread ordersPuneThread_;

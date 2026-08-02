@@ -54,7 +54,7 @@ private:
 
   bool CanFullyFill(Side side, Price price, Quantity quantity) const;
   bool CanMatch(Side side, Price price) const;
-  Trade MatchOrders();
+  Trades MatchOrders();
 
 public:
   Orderbook();
@@ -64,9 +64,9 @@ public:
   void operator=(Orderbook &&) = delete;
   ~Orderbook();
 
-  Trade AddOrder(OrderPointer order);
+  Trades AddOrder(OrderPointer order);
   void CancelOrder(OrderId orderId);
-  Trade ModigyOrder(OrderModify order);
+  Trades ModigyOrder(OrderModify order);
 
   std::size_t Size() const;
   OrderbookLevelInfos GetOrderInfos() const;

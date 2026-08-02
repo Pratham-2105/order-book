@@ -27,7 +27,7 @@ public:
 
   OrderId GetOrderId() const { return orderId_; }
   Side GetSide() const { return side_; }
-  Price GetPrce() const { return price_; }
+  Price GetPrice() const { return price_; }
   OrderType GetOrderType() const { return orderType_; }
   Quantity GetInitialQuantity() const { return initialQuantity_; }
   Quantity GetRemainingQuantity() const { return remainingQuantity_; }

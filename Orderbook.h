@@ -66,7 +66,7 @@ public:
 
   Trades AddOrder(OrderPointer order);
   void CancelOrder(OrderId orderId);
-  Trades ModigyOrder(OrderModify order);
+  Trades ModifyOrder(OrderModify order);
 
   std::size_t Size() const;
   OrderbookLevelInfos GetOrderInfos() const;

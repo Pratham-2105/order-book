@@ -1,42 +1,40 @@
-# Compiled binaries / executables
+# Compiled executable
 orderbook
-*.exe
-*.out
-a.out
 
-# Object files & other build artifacts
+# Object files
 *.o
 *.obj
-*.gch
-*.pch
 
 # Libraries
 *.a
-*.lib
 *.so
-*.dylib
 *.dll
+*.dylib
 
-# Debug info
-*.dSYM/
-*.pdb
-*.ilk
-
-# CMake (if you add it later)
+# CMake / build directories
 build/
 cmake-build-*/
-CMakeCache.txt
 CMakeFiles/
+CMakeCache.txt
 cmake_install.cmake
-Makefile
-.clangd
-# Editor / IDE
-.vs/
-.vscode/
-*.swp
-*~
-.idea/
+compile_commands.json
 
-# OS junk
+# Debug / profiling output
+*.out
+*.log
+*.dSYM/
+
+# Core dumps
+core
+core.*
+
+# IDE / editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS-generated files
 .DS_Store
 Thumbs.db

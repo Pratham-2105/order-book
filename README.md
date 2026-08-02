@@ -1,71 +1,105 @@
 # Order Book (C++)
 
-A single-instrument limit order book written from scratch in C++, following
-price–time priority (FIFO) matching. This is the Part 1 core engine: two order
-types, full add / cancel / modify support, and matching.
+A limit order book and matching engine implemented in C++20.
 
-## What it does
+The order book maintains buy and sell orders, matches compatible orders using price-time priority, and generates trades when orders cross.
 
-- Maintains two sides of a book — **bids** (buy orders) and **asks** (sell orders).
-- Sorts bids highest-price-first and asks lowest-price-first, so the best price
-  on each side is always at the front.
-- Within a price level, orders rest in arrival order (FIFO) and match in that order.
-- Supports **add**, **cancel**, and **modify** (modify = cancel + re-add).
-- Produces a list of `Trade`s whenever an incoming order crosses the book.
-- Exposes an aggregated Level 2 view (price + total resting quantity per level).
+## Features
 
-## Supported order types
+- Buy and sell order books
+- Price-time priority matching
+- FIFO ordering within each price level
+- Full and partial fills
+- Add, cancel, and modify operations
+- Multiple matches from a single order
+- Aggregated price-level information
+- Thread-safe order book operations
+- Good-for-Day order expiry
 
-| Type            | Behaviour                                                                 |
-|-----------------|---------------------------------------------------------------------------|
-| `GoodTillCancel`| Rests on the book until matched or explicitly cancelled.                  |
-| `FillAndKill`   | Matches whatever it can immediately; any unfilled remainder is discarded (never rests). |
+## Order Types
 
-## Design overview
+- **GoodTillCancel** — remains in the book until filled or cancelled.
+- **FillAndKill** — immediately fills as much as possible and cancels the remaining quantity.
+- **FillOrKill** — executes only if the entire quantity can be filled immediately.
+- **GoodForDay** — remains active until the end of the trading day.
+- **Market** — executes against available liquidity without requiring a limit price.
 
-The code is layered bottom-up so each type only depends on types defined above it:
+## Matching
 
-1. **Vocabulary** — `enum class OrderType`, `enum class Side`, and the aliases
-   `Price` (`int32_t`), `Quantity` (`uint32_t`), `OrderId` (`uint64_t`).
-2. **Plain data holders** — `LevelInfo`, `TradeInfo`.
-3. **Objects with behaviour** — `Order`, `OrderModify`, `Trade`, `OrderBookLevelInfos`.
-4. **Container aliases** — `OrderPointer` (`shared_ptr<Order>`),
-   `OrderPointers` (`list<OrderPointer>`), `Trades`.
-5. **`OrderBook`** — owns the containers and holds the matching logic.
+The book maintains separate price levels for bids and asks.
 
-### Core data structures
+- Bids are ordered from highest to lowest price.
+- Asks are ordered from lowest to highest price.
+- Orders at the same price are stored in FIFO order.
+- Orders match while the best bid price is greater than or equal to the best ask price.
+- A single order can match against multiple resting orders and price levels.
 
-- `std::map<Price, OrderPointers, std::greater<Price>> bids_` — price levels,
-  best (highest) bid first.
-- `std::map<Price, OrderPointers, std::less<Price>> asks_` — price levels,
-  best (lowest) ask first.
-- `std::unordered_map<OrderId, OrderEntry> orders_` — O(1) lookup from an order
-  ID to the order and its exact position (a `std::list` iterator) in its price
-  level, so cancels don't have to search the book.
+Each successful match produces a `Trade` containing the bid and ask trade information.
 
-`std::list` is used for the per-level order queue because its iterators stay
-valid as the list grows and shrinks, which lets `orders_` hold a stable handle
-to each order's location.
+## Core Data Structures
+
+```text
+bids_   -> map<Price, OrderPointers>
+asks_   -> map<Price, OrderPointers>
+
+orders_ -> unordered_map<OrderId, OrderEntry>
+data_   -> unordered_map<Price, LevelData>
+```
+
+Each price level contains a list of orders in arrival order.
+
+`orders_` maps an order ID to the order and its position within its price level, allowing orders to be located directly for cancellation.
+
+`data_` maintains aggregated quantity and order-count information for price levels.
 
 ## Public API
 
-- `Trades AddOrder(OrderPointer order)` — add an order; returns any resulting trades.
-- `void CancelOrder(OrderId id)` — remove a resting order.
-- `Trades MatchOrder(const OrderModify& modify)` — modify an existing order.
-- `std::size_t Size() const` — number of orders currently in the book.
-- `OrderBookLevelInfos GetOrderInfos() const` — aggregated L2 snapshot.
+```cpp
+Trades AddOrder(OrderPointer order);
+void CancelOrder(OrderId orderId);
+Trades ModifyOrder(OrderModify order);
 
-## Building
-
-Requires a **C++20** compiler as written (uses `std::format` and
-`std::map::contains`). Example:
-
-```sh
-g++ -std=c++20 -O2 orderbook.cpp -o orderbook
-./orderbook
+std::size_t Size() const;
+OrderbookLevelInfos GetOrderInfos() const;
 ```
 
-> **C++17 note:** to build under C++17, replace `std::format(...)` in
-> `Order::Fill` with an `std::ostringstream`, and replace
-> `orders_.contains(id)` in `AddOrder` with `orders_.count(id) > 0`.
+## Build
 
+Requires a C++20-compatible compiler.
+
+Build the project:
+
+```bash
+make
+```
+
+Build and run:
+
+```bash
+make run
+```
+
+Remove the generated executable:
+
+```bash
+make clean
+```
+
+## Tests
+
+`main.cpp` contains tests for:
+
+- Adding orders
+- Cancelling orders
+- Non-crossing orders
+- Exact matches
+- Partial fills
+- Multiple matches
+- Duplicate order IDs
+- Aggregated price-level information
+
+Run them with:
+
+```bash
+make run
+```
